@@ -91,7 +91,7 @@ function summary(u,now=Date.now()){
  for(;day(c)<=today;c.setDate(c.getDate()+1)){
   const k=day(c), d=days[k]||{min:0,bad:false,open:false};
   const off=DB.off.find(o=>o.date===k&&(!o.uid||o.uid===u.id));
-  const exp=(!off&&k>=u.since&&u.days.includes(c.getDay()))?Math.round(u.hours*60):0;
+  const exp=(!off&&(k>=u.since||days[k])&&u.days.includes(c.getDay()))?Math.round(u.hours*60):0;
   if(!days[k]&&!exp&&!off)continue;
   const pending=d.bad||d.open||k===today; // hoje só entra no banco amanhã
   let diff=pending?0:d.min-exp;
@@ -190,7 +190,7 @@ function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectU
 function tick(){const c=$('#clock');if(!c)return;const n=new Date();c.textContent=n.toLocaleTimeString('pt-BR');$('#date').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
 setInterval(tick,1000);
 
-const punchRow=(p,admin)=>`<div class="row"><img data-photo="${esc(p.id)}" src="${p.photo?esc(p.photo):''}" alt="${p.photo?'Foto':'Manual'}">
+const punchRow=(p,admin)=>`<div class="row">${p.photo?`<img data-photo="${esc(p.id)}" src="${esc(p.photo)}" alt="Foto">`:'<span class="mut" style="width:52px;text-align:center">Manual</span>'}
 <div class="g ${p.void?'void':''}"><b>${p.type==='entrada'?'Entrada':'Saída'} ${hm(p.t)}</b> · ${br(day(p.t))}
 <div class="mut">${admin?esc(DB.users.find(u=>u.id===p.uid)?.name)+' · ':''}${p.geo?mapLink(p.geo)+' (±'+Math.round(p.geo.acc)+' m)':'Ajuste manual: '+esc(p.why)}${p.void?' · Anulado: '+esc(p.void):''}</div></div>
 ${admin&&!p.void?`<button class="sec" data-void="${esc(p.id)}">Anular</button>`:''}</div>`;
@@ -213,7 +213,7 @@ function vAdmin(){
  const l=DB.punches.filter(p=>day(p.t).startsWith(month)&&(!filter||p.uid===filter)).sort((a,b)=>b.t-a.t);
  const fu=users.find(u=>u.id===filter);
  app.innerHTML=`<h1>Painel administrativo</h1>
- <div class="card"><h2>Funcionários</h2>${users.map(u=>`<div class="row"><div class="g">${esc(u.name)}<div class="mut">${u.hours}h/dia · banco ${dur(summary(u).bank)}${u.active?'':' · inativo'}</div></div><button class="sec" data-toggle="${esc(u.id)}">${u.active?'Desativar':'Reativar'}</button></div>`).join('')||'<p class="mut">Cadastre o primeiro funcionário.</p>'}
+ <div class="card"><h2>Funcionários</h2>${users.map(u=>`<div class="row"><div class="g">${esc(u.name)}<div class="mut">${u.hours}h/dia · banco ${dur(summary(u).bank)}${u.active?'':' · inativo'}</div></div><button class="sec" data-edit="${esc(u.id)}">Jornada</button><button class="sec" data-toggle="${esc(u.id)}">${u.active?'Desativar':'Reativar'}</button></div>`).join('')||'<p class="mut">Cadastre o primeiro funcionário.</p>'}
  <form id="nu"><label>Nome</label><input id="nn" required>${pinField('np','PIN individual (4 a 6 números)')}
  <label>Horas por dia</label><input id="nh" type="number" value="8" min="1" max="16" step="0.01" required>
  <label>Tolerância diária (minutos)</label><input id="nt" type="number" value="10" min="0" max="60" required>
@@ -235,6 +235,9 @@ function vAdmin(){
   if(!name||!okPin(pin))return alert('Informe nome e PIN de 4 a 6 números.');
   const h=await hash(pin);if(DB.users.some(u=>u.pin===h))return alert('PIN já em uso. Escolha outro.');
   DB.users.push({id:'u'+Date.now(),name,pin:h,hours:+$('#nh').value,tol:+$('#nt').value,days:[...document.querySelectorAll('.days input:checked')].map(i=>+i.value),since:day(Date.now()),active:true});done()};
+ app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const u=users.find(u=>u.id===b.dataset.edit);
+  const v=prompt('Horas por dia de '+u.name+' (ex.: 6 ou 7,33)',String(u.hours).replace('.',','));if(v===null)return;
+  const h=Number(v.replace(',','.'));if(!(h>=1&&h<=16))return alert('Informe um número de 1 a 16.');u.hours=h;done()});
  app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const u=users.find(u=>u.id===b.dataset.toggle);u.active=!u.active;done()});
  app.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>{const why=(prompt('Motivo da anulação:')||'').trim();if(!why)return;DB.punches.find(p=>p.id===b.dataset.void).void=why;done()});
  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{DB.off.splice(+b.dataset.rm,1);done()});
