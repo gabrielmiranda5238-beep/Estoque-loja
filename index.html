@@ -5,40 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ponto Eletrônico</title>
 <style>
-:root{--bg:#f3f5f4;--card:#fff;--fg:#17211d;--mut:#5d6b65;--line:#d9e0dd;--pri:#0f6e4f;--out:#a8461c;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#101512;--card:#1a221e;--fg:#e8efeb;--mut:#9aaaa2;--line:#2e3a34;--pri:#2e9e76;--out:#d0693a;--bad:#ff8a80}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
-main{max-width:520px;margin:auto;padding:16px 16px 90px}
-h1{font-size:20px;margin:4px 0 12px}h2{font-size:17px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:14px;color:var(--mut);margin:8px 0 4px}
-input,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-button{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;margin-top:10px;cursor:pointer}
-button.sec{background:transparent;color:var(--fg);border-color:var(--line)}
-button.saida{background:var(--out);border-color:var(--out)}
-button:disabled{opacity:.45}
-.days{display:flex;gap:4px}.days label{flex:1;text-align:center;font-size:12px}.days input{width:auto}
-#clock{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}.ok{color:var(--pri)}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.row img{width:52px;height:52px;object-fit:cover;border-radius:8px;cursor:pointer}
-.row .g{flex:1;min-width:0;overflow-wrap:anywhere}.row button{width:auto;margin:0;padding:6px 10px;font-size:13px}
-.void{text-decoration:line-through;opacity:.55}
-#prev{width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:8px;display:none}
+:root{--bg:#f4f6f5;--card:#fff;--soft:#eef3f1;--fg:#10201a;--mut:#64756e;--line:#e3eae7;--pri:#0d7453;--pri2:#084c39;--out:#b4521f;--bad:#c0362c;--badbg:#fdecea;--okbg:#e3f4ec;--shadow:0 1px 2px #0b2b1f0d,0 8px 24px #0b2b1f0f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1210;--card:#151d1a;--soft:#1d2824;--fg:#eaf2ee;--mut:#94a69e;--line:#26332e;--pri:#2fae81;--pri2:#0d5a43;--out:#d9713d;--bad:#ff8f85;--badbg:#3a1c1a;--okbg:#14352a;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 110px}
+h1{font-size:24px;letter-spacing:-.02em;margin:4px 2px 16px}h2{font-size:16px;letter-spacing:-.01em;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:12px 0 6px}
+input,select,button{font:inherit;width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+button{background:linear-gradient(135deg,var(--pri),var(--pri2));border-color:transparent;color:#fff;font-weight:600;margin-top:12px;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.98)}
+button.sec{background:var(--card);color:var(--fg);border-color:var(--line)}
+button.saida{background:linear-gradient(135deg,var(--out),#8a3a12)}
+button:disabled{opacity:.4}
+.days{display:flex;gap:4px}.days label{flex:1;text-align:center;font-size:12px}.days input{width:18px;height:18px;accent-color:var(--pri)}
+#clock{font-size:56px;font-weight:700;letter-spacing:-.03em;text-align:center;font-variant-numeric:tabular-nums;margin-top:28px}
+#date{margin:0 0 24px}#date::first-letter{text-transform:uppercase}
+.mut{color:var(--mut);font-size:13px}.bad{color:var(--bad)}.ok{color:var(--pri)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row img,.manual{flex:none;width:52px;height:52px;object-fit:cover;border-radius:14px;cursor:pointer}
+.manual{display:grid;place-items:center;background:var(--soft);font-size:11px;color:var(--mut);cursor:default}
+.row .g{flex:1;min-width:0;overflow-wrap:anywhere}.row button{width:auto;margin:0;padding:7px 11px;font-size:13px}
+.void{text-decoration:line-through;opacity:.5}
+.hero{background:linear-gradient(145deg,var(--pri),var(--pri2));color:#fff;border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 12px 28px #084c3940}
+.hero.neg{background:linear-gradient(145deg,#c2483d,#7c211b);box-shadow:0 12px 28px #7c211b40}
+.hero small{display:block;opacity:.85;font-size:13px}
+.hero .total{font-size:52px;font-weight:750;letter-spacing:-.03em;line-height:1.15;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:10px;margin-top:18px}.stats div{flex:1;background:#ffffff1f;border-radius:14px;padding:10px 12px}.stats b{display:block;font-size:18px}
+.date{flex:none;width:50px;text-align:center;background:var(--soft);border-radius:14px;padding:6px 0;text-transform:uppercase;font-size:11px;color:var(--mut)}
+.date b{display:block;font-size:19px;line-height:1.2;color:var(--fg)}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.pill{flex:none;min-width:68px;text-align:center;font-size:13px;font-weight:700;padding:5px 8px;border-radius:99px;background:var(--okbg);color:var(--pri);font-variant-numeric:tabular-nums}
+.pill.neg{background:var(--badbg);color:var(--bad)}.pill.zero{background:var(--soft);color:var(--mut)}
+#prev{width:100%;max-height:260px;object-fit:contain;border-radius:14px;margin-top:10px;display:none}
 a{color:var(--pri)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav button{margin:0 4px;background:transparent;border-color:transparent;color:var(--mut)}
-nav button.on{color:var(--pri);border-color:var(--line)}
-dialog{border:0;border-radius:14px;padding:10px;max-width:94vw;background:var(--card)}dialog img{max-width:100%;max-height:75vh}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:170px;margin:0 3px;padding:8px 4px;font-size:12px;background:transparent;color:var(--mut)}
+nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--okbg);color:var(--pri)}
+dialog{border:0;border-radius:20px;padding:12px;max-width:94vw;background:var(--card)}dialog img{max-width:100%;max-height:75vh;border-radius:12px}
+dialog::backdrop{background:#000a}
 </style>
 </head>
 <body>
 <main id="app">Carregando…</main>
 <nav>
-<button data-tab="ponto">Bater ponto</button>
-<button data-tab="meu">Meu histórico</button>
-<button data-tab="admin">Admin</button>
+<button data-tab="ponto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bater ponto</button>
+<button data-tab="meu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>Meu histórico</button>
+<button data-tab="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Admin</button>
 </nav>
 <dialog id="dlg"><img id="dimg" alt="Foto da batida"><button onclick="dlg.close()">Fechar</button></dialog>
 <script>
@@ -112,7 +128,7 @@ function render(){
  ({ponto:vPonto,meu:vMeu,admin:vAdmin})[tab]();
  if(!idb)app.insertAdjacentHTML('afterbegin','<p class="card bad">Armazenamento indisponível: os dados serão perdidos ao fechar a página.</p>');
 }
-document.querySelector('nav').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;tab=t;me=null;adm=false;reset();render()};
+document.querySelector('nav').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(!t)return;tab=t;me=null;adm=false;reset();render()};
 const pinField=(id,l)=>`<label for="${id}">${l}</label><input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`;
 const okPin=p=>/^\d{4,6}$/.test(p);
 
@@ -190,12 +206,19 @@ function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectU
 function tick(){const c=$('#clock');if(!c)return;const n=new Date();c.textContent=n.toLocaleTimeString('pt-BR');$('#date').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
 setInterval(tick,1000);
 
-const punchRow=(p,admin)=>`<div class="row">${p.photo?`<img data-photo="${esc(p.id)}" src="${esc(p.photo)}" alt="Foto">`:'<span class="mut" style="width:52px;text-align:center">Manual</span>'}
+const punchRow=(p,admin)=>`<div class="row">${p.photo?`<img data-photo="${esc(p.id)}" src="${esc(p.photo)}" alt="Foto">`:'<span class="manual">Manual</span>'}
 <div class="g ${p.void?'void':''}"><b>${p.type==='entrada'?'Entrada':'Saída'} ${hm(p.t)}</b> · ${br(day(p.t))}
 <div class="mut">${admin?esc(DB.users.find(u=>u.id===p.uid)?.name)+' · ':''}${p.geo?mapLink(p.geo)+' (±'+Math.round(p.geo.acc)+' m)':'Ajuste manual: '+esc(p.why)}${p.void?' · Anulado: '+esc(p.void):''}</div></div>
 ${admin&&!p.void?`<button class="sec" data-void="${esc(p.id)}">Anular</button>`:''}</div>`;
-const bankCard=u=>{const s=summary(u);return `<div class="card"><h2>Banco de horas · ${esc(u.name)}</h2><div style="font-size:32px;font-weight:700" class="${s.bank<0?'bad':'ok'}">${s.bank>0?'+':''}${dur(s.bank)}</div><div class="mut">Acumulado até ontem</div>
-${s.days.slice(0,31).map(d=>`<div class="row"><div class="g">${br(d.k)}<div class="mut">${esc(d.note)}</div></div><div>${dur(d.min)} / ${dur(d.exp)}</div><b class="${d.diff<0?'bad':'ok'}">${d.diff>0?'+':''}${dur(d.diff)}</b></div>`).join('')}</div>`};
+const bankCard=u=>{const r=summary(u),list=r.days.slice(0,31),today=day(Date.now());
+ const closed=list.filter(d=>d.k!==today&&!d.note.startsWith('Incompleto'));
+ const sum=f=>closed.reduce((n,d)=>n+d[f],0), signed=m=>(m>0?'+':'')+dur(m);
+ const week=k=>new Date(k+'T12:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+ return `<div class="hero ${r.bank<0?'neg':''}"><small>Banco de horas · ${esc(u.name)}</small><div class="total">${signed(r.bank)}</div><small>Acumulado até ontem</small>
+<small style="margin-top:16px">Últimos registros (até 31 dias)</small><div class="stats" style="margin-top:6px"><div><small>Trabalhadas</small><b>${dur(sum('min'))}</b></div><div><small>Previstas</small><b>${dur(sum('exp'))}</b></div></div></div>
+<div class="card"><h2>Dia a dia</h2>${list.map(d=>`<div class="row"><div class="date">${week(d.k)}<b>${d.k.slice(8)}</b>${d.k.slice(5,7)}/${d.k.slice(2,4)}</div>
+<div class="g"><b>${dur(d.min)}</b> <span class="mut">de ${dur(d.exp)}</span><div class="bar"><i style="width:${d.exp?Math.min(100,d.min/d.exp*100):d.min?100:0}%"></i></div><div class="mut">${esc(d.note)}</div></div>
+<span class="pill ${d.diff<0?'neg':d.diff?'':'zero'}">${signed(d.diff)}</span></div>`).join('')||'<p class="mut">Sem registros ainda.</p>'}</div>`};
 function photos(){document.querySelectorAll('[data-photo]').forEach(i=>i.onclick=()=>{const p=DB.punches.find(x=>x.id===i.dataset.photo);if(p?.photo){$('#dimg').src=p.photo;dlg.showModal()}})}
 
 function vMeu(){
